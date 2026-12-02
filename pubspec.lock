@@ -364,10 +364,9 @@ packages:
   gg_one_core:
     dependency: "direct main"
     description:
-      name: gg_one_core
-      sha256: "5fade9f261d685c7fb5cfefb66bc1106053863cb3cb53ed1b35e5538ba820774"
-      url: "https://pub.dev"
-    source: hosted
+      path: "../gg_one_core"
+      relative: true
+    source: path
     version: "2.20.0"
   gg_process:
     dependency: "direct main"
@@ -410,7 +409,7 @@ packages:
     source: hosted
     version: "3.5.0"
   gg_version:
-    dependency: "direct dev"
+    dependency: "direct main"
     description:
       path: "../gg_version"
       relative: true
