@@ -19,7 +19,8 @@ import 'package:helix/helix.dart'
 import 'package:test/test.dart';
 
 void main() {
-  const root = '/p';
+  // Absolute on every platform: Windows resolves /p against the drive.
+  final root = Directory('/p').absolute.path.replaceAll(r'\', '/');
   const dnaConfig = '{"version": 1, "layers": []}';
   const dartWithHelix =
       'name: p\ndev_dependencies:\n  helix: ^1.0.0\n  test: ^1.0.0\n';

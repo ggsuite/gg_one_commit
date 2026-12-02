@@ -7,6 +7,7 @@
 import 'package:gg_one_core/gg_one_core.dart';
 
 import 'ensure_dna_check.dart';
+import 'ensure_version_file.dart';
 
 import 'dart:io';
 
@@ -22,19 +23,21 @@ class CanCommit extends CommandCluster {
     required super.ggLog,
     Checks? checks,
     EnsureDnaCheck? ensureDnaCheck,
+    EnsureVersionFile? ensureVersionFile,
     super.name = 'commit',
     super.description = 'Check if this repo can be committed',
     super.shortDescription = 'Can commit?',
     super.stateKey = 'canCommit',
   }) : super(
          checksSetting: GgRc.commitChecks,
-         commands: _checks(checks, ensureDnaCheck, ggLog),
+         commands: _checks(checks, ensureDnaCheck, ensureVersionFile, ggLog),
        );
 
   // ...........................................................................
   static List<DirCommand<void>> _checks(
     Checks? checks,
     EnsureDnaCheck? ensureDnaCheck,
+    EnsureVersionFile? ensureVersionFile,
     GgLog ggLog,
   ) {
     checks ??= Checks(ggLog: ggLog);
@@ -42,6 +45,8 @@ class CanCommit extends CommandCluster {
     return [
       // Before the tests: they run the DNA check it places.
       ensureDnaCheck ?? EnsureDnaCheck(ggLog: ggLog),
+      // Before analyze and the tests: they check the version files.
+      ensureVersionFile ?? EnsureVersionFile(ggLog: ggLog),
       checks.pubGetOffline,
       checks.analyze,
       checks.format,
