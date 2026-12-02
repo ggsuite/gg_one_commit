@@ -9,13 +9,17 @@ import 'dart:io';
 import 'package:gg_args/gg_args.dart';
 import 'package:gg_console_colors/gg_console_colors.dart';
 import 'package:gg_git/gg_git.dart' show GitStatus, IsFeatureBranch;
+import 'package:gg_lang/gg_lang.dart' show ManifestException;
 import 'package:gg_log/gg_log.dart';
 import 'package:gg_one_core/gg_one_core.dart'
-    show GgSystemCommit, ggOwnedPathPatterns;
+    show GgSystemCommit, isGgOwnedPath;
 import 'package:gg_version/gg_version.dart' show WriteVersionFile;
 import 'package:path/path.dart' as p;
 
 import '../../tools/ocean_folder_guard.dart';
+
+/// The repo-relative paths written by and belonging to the version file layout.
+typedef _VersionFiles = ({List<String> written, List<String> layout});
 
 // #############################################################################
 /// Writes the generated version file and its mirror test before the checks
@@ -38,25 +42,22 @@ class EnsureVersionFile extends DirCommand<void> {
          description: 'Writes the generated version file and its test.',
        );
 
-  /// Example instance for tests — logs to `print`.
-  factory EnsureVersionFile.example() => EnsureVersionFile(ggLog: print);
-
   // ...........................................................................
   @override
   Future<void> get({required Directory directory, required GgLog ggLog}) async {
     if (isInOceanFolder(directory)) return;
 
-    final written = await _write(directory, ggLog);
-    for (final path in written) {
+    final files = await _sync(directory, ggLog);
+    for (final path in files.written) {
       ggLog(cDetail('✓ Wrote $path'));
     }
-    if (written.contains('package.json')) ggLog(yellow(nodeTypesHint));
+    if (files.written.contains('package.json')) ggLog(yellow(nodeTypesHint));
 
     try {
       if (!await _isFeatureBranch.get(directory: directory, ggLog: _quiet)) {
         return;
       }
-      await _commit(directory, written, ggLog);
+      await _commit(directory, files, ggLog);
     } on Object catch (e) {
       ggLog(yellow('Could not commit the version file ($e) — commit it.'));
     }
@@ -71,6 +72,9 @@ class EnsureVersionFile extends DirCommand<void> {
       'Added "@types/node" to package.json for the version test: '
       'run "pnpm install" and commit package.json.';
 
+  /// Example instance for tests — logs to `print`.
+  factory EnsureVersionFile.example() => EnsureVersionFile(ggLog: print);
+
   // ######################
   // Private
   // ######################
@@ -84,47 +88,55 @@ class EnsureVersionFile extends DirCommand<void> {
   static void _quiet(String _) {}
 
   // ...........................................................................
-  /// The repo-relative paths written; a manifest without version writes none.
-  Future<List<String>> _write(Directory directory, GgLog ggLog) async {
-    final List<File> files;
+  /// Writes the version files; a manifest without version has none.
+  Future<_VersionFiles> _sync(Directory directory, GgLog ggLog) async {
+    const _VersionFiles none = (written: [], layout: []);
     try {
-      files = await _writeVersionFile.apply(
+      final result = await _writeVersionFile.sync(
         directory: directory,
         ggLog: _quiet,
       );
+      return (
+        written: _relative(result.written, directory),
+        layout: _relative(result.layout, directory),
+      );
+    } on ManifestException {
+      return none;
     } on Exception catch (e) {
-      if (!'$e'.contains('"version:" not found')) {
-        ggLog(yellow('No version file written: $e'));
-      }
-      return [];
+      ggLog(yellow('No version file written: $e'));
+      return none;
     }
-
-    return files
-        .map((f) => p.relative(f.path, from: directory.path))
-        .map((path) => path.replaceAll(r'\', '/'))
-        .toList();
   }
 
   // ...........................................................................
-  /// Commits every changed version file, or nothing when one of [written]
-  /// lies where gg does not own it.
+  static List<String> _relative(List<File> files, Directory directory) => files
+      .map((f) => p.relative(f.path, from: directory.path))
+      .map((path) => path.replaceAll(r'\', '/'))
+      .toList();
+
+  // ...........................................................................
+  /// Commits the changed files of the version file layout, or nothing when
+  /// one of them lies where gg does not own it.
   Future<void> _commit(
     Directory directory,
-    List<String> written,
+    _VersionFiles files,
     GgLog ggLog,
   ) async {
-    final files = written.where((path) => path != 'package.json').toList();
-    if (!files.every(_isVersionFile)) {
-      ggLog(cDetail('Commit ${files.join(', ')} with your next commit.'));
-      return;
-    }
-
+    final candidates = {
+      ...files.written.where((path) => path != 'package.json'),
+      ...files.layout,
+    };
     final entries = await _gitStatus.get(directory: directory, ggLog: _quiet);
     final paths = entries
         .expand((entry) => entry.paths)
-        .where(_isVersionFile)
+        .where(candidates.contains)
         .toList();
     if (paths.isEmpty) return;
+
+    if (!paths.every(isGgOwnedPath)) {
+      ggLog(cDetail('Commit ${paths.join(', ')} with your next commit.'));
+      return;
+    }
 
     await _systemCommit.commit(
       directory: directory,
@@ -134,10 +146,6 @@ class EnsureVersionFile extends DirCommand<void> {
       keepForeignChanges: true,
     );
   }
-
-  // ...........................................................................
-  static bool _isVersionFile(String path) =>
-      ggOwnedPathPatterns.any((pattern) => pattern.hasMatch(path));
 }
 
 // .............................................................................

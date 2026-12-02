@@ -111,9 +111,12 @@ void main() {
       test('keeps other changes out of its commit', () async {
         addDartPackage();
         write('README.md', '# A');
+        write('lib/src/api_version.dart', 'const a = 1;');
         commitAll('Initial');
         await createBranch(d, 'feat');
         write('README.md', '# B');
+        // Matches the pattern of a generated file, but is the user's own.
+        write('lib/src/api_version.dart', 'const a = 2;');
 
         await run();
 
@@ -124,7 +127,10 @@ void main() {
             'test/my_pkg_version_test.dart',
           ]),
         );
-        expect(status(), 'M README.md');
+        expect(
+          status().split('\n').map((line) => line.trim()),
+          unorderedEquals(['M README.md', 'M lib/src/api_version.dart']),
+        );
       });
 
       test('commits version files written earlier on main', () async {
@@ -192,7 +198,7 @@ void main() {
         expect(lastSubject(), 'Initial');
         expect(
           messages.last,
-          'Commit x/ts_pkg_version.ts, test/ts_pkg_version.spec.ts '
+          'Commit test/ts_pkg_version.spec.ts, x/ts_pkg_version.ts '
           'with your next commit.',
         );
       });
@@ -267,7 +273,7 @@ void main() {
     test('warns when the version file cannot be written', () async {
       final writeVersionFile = MockWriteVersionFile();
       when(
-        () => writeVersionFile.apply(
+        () => writeVersionFile.sync(
           directory: any(named: 'directory'),
           ggLog: any(named: 'ggLog'),
         ),
