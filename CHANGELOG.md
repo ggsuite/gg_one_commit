@@ -5,6 +5,7 @@
 ### Changed
 
 - Upgrade the SDK and the DNA and run migrate_doc_structure.dart
+- Run the DNA check tests on Windows too
 
 ## 2.12.0 - 2026-11-24
 
