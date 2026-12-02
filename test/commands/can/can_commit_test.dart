@@ -73,9 +73,16 @@ void main() {
       noFutureVersions: MockNoFutureVersions(),
     );
 
-    commit = CanCommit(ggLog: ggLog, checks: commands);
     d = Directory.systemTemp.createTempSync();
     await initGit(d);
+    final ensureVersionFile = MockEnsureVersionFile();
+    when(() => ensureVersionFile.exec(directory: d, ggLog: ggLog))
+        .thenAnswer((_) async => messages.add('did ensure version file'));
+    commit = CanCommit(
+      ggLog: ggLog,
+      checks: commands,
+      ensureVersionFile: ensureVersionFile,
+    );
     registerFallbackValue(d);
     mockCommands();
     messages.clear();
@@ -98,16 +105,20 @@ void main() {
 
     group('Commit', () {
       group('run(directory)', () {
-        test('should run pub get, analyze, format, build, coverage and the '
-            'future-versions check in that order', () async {
+        test('should write the version file, then run pub get, analyze, '
+            'format, build, coverage and the future-versions check in that '
+            'order', () async {
           await addAndCommitSampleFile(d);
           await commit.exec(directory: d, ggLog: ggLog);
-          expect(messages[0], 'did pub get');
-          expect(messages[1], 'did analyze');
-          expect(messages[2], 'did format');
-          expect(messages[3], 'did build');
-          expect(messages[4], 'did cover');
-          expect(messages[5], 'did check future versions');
+          expect(messages.take(7), [
+            'did ensure version file',
+            'did pub get',
+            'did analyze',
+            'did format',
+            'did build',
+            'did cover',
+            'did check future versions',
+          ]);
         });
       });
     });
