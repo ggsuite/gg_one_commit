@@ -19,7 +19,8 @@ import 'package:helix/helix.dart'
 import 'package:test/test.dart';
 
 void main() {
-  // Absolute on every platform: Windows resolves /p against the drive.
+  // The folder as the command sees it: absolute — on Windows with the drive
+  // letter of the current folder — and with forward slashes.
   final root = Directory('/p').absolute.path.replaceAll(r'\', '/');
   const dnaConfig = '{"version": 1, "layers": []}';
   const dartWithHelix =
