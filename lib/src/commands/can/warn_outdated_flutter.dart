@@ -49,8 +49,12 @@ class WarnOutdatedFlutter extends DirCommand<void> {
     File? cacheFile,
     DateTime Function()? now,
   }) : _fetch = fetch ?? fetchText,
-       _releasesUrl = releasesUrl ?? releasesUrlFor(Platform.operatingSystem),
-       _cacheFile = cacheFile ?? defaultCacheFile(Platform.environment),
+       _releasesUrl =
+           releasesUrl ??
+           releasesUrlFor(GgPlatformDelegate.current.operatingSystem),
+       _cacheFile =
+           cacheFile ??
+           defaultCacheFile(GgPlatformDelegate.current.environment),
        _now = now ?? DateTime.now,
        super(
          name: 'warn-outdated-flutter',
@@ -79,7 +83,7 @@ class WarnOutdatedFlutter extends DirCommand<void> {
       'Please install it with "flutter upgrade".';
 
   /// The Flutter release list for the operating system [os], as named by
-  /// [Platform.operatingSystem].
+  /// [GgPlatformDelegate.operatingSystem].
   static Uri releasesUrlFor(String os) => Uri.parse(
     'https://storage.googleapis.com/flutter_infra_release/releases/'
     'releases_${switch (os) {
