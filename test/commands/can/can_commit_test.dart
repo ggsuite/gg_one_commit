@@ -78,10 +78,14 @@ void main() {
     final ensureVersionFile = MockEnsureVersionFile();
     when(() => ensureVersionFile.exec(directory: d, ggLog: ggLog))
         .thenAnswer((_) async => messages.add('did ensure version file'));
+    final warnOutdatedFlutter = MockWarnOutdatedFlutter();
+    when(() => warnOutdatedFlutter.exec(directory: d, ggLog: ggLog))
+        .thenAnswer((_) async => messages.add('did warn outdated flutter'));
     commit = CanCommit(
       ggLog: ggLog,
       checks: commands,
       ensureVersionFile: ensureVersionFile,
+      warnOutdatedFlutter: warnOutdatedFlutter,
     );
     registerFallbackValue(d);
     mockCommands();
@@ -105,12 +109,13 @@ void main() {
 
     group('Commit', () {
       group('run(directory)', () {
-        test('should write the version file, then run pub get, analyze, '
-            'format, build, coverage and the future-versions check in that '
-            'order', () async {
+        test('should warn about an outdated Flutter, write the version file, '
+            'then run pub get, analyze, format, build, coverage and the '
+            'future-versions check in that order', () async {
           await addAndCommitSampleFile(d);
           await commit.exec(directory: d, ggLog: ggLog);
-          expect(messages.take(7), [
+          expect(messages.take(8), [
+            'did warn outdated flutter',
             'did ensure version file',
             'did pub get',
             'did analyze',

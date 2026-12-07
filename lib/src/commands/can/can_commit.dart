@@ -8,6 +8,7 @@ import 'package:gg_one_core/gg_one_core.dart';
 
 import 'ensure_dna_check.dart';
 import 'ensure_version_file.dart';
+import 'warn_outdated_flutter.dart';
 
 import 'dart:io';
 
@@ -24,13 +25,20 @@ class CanCommit extends CommandCluster {
     Checks? checks,
     EnsureDnaCheck? ensureDnaCheck,
     EnsureVersionFile? ensureVersionFile,
+    WarnOutdatedFlutter? warnOutdatedFlutter,
     super.name = 'commit',
     super.description = 'Check if this repo can be committed',
     super.shortDescription = 'Can commit?',
     super.stateKey = 'canCommit',
   }) : super(
          checksSetting: GgRc.commitChecks,
-         commands: _checks(checks, ensureDnaCheck, ensureVersionFile, ggLog),
+         commands: _checks(
+           checks,
+           ensureDnaCheck,
+           ensureVersionFile,
+           warnOutdatedFlutter,
+           ggLog,
+         ),
        );
 
   // ...........................................................................
@@ -38,11 +46,15 @@ class CanCommit extends CommandCluster {
     Checks? checks,
     EnsureDnaCheck? ensureDnaCheck,
     EnsureVersionFile? ensureVersionFile,
+    WarnOutdatedFlutter? warnOutdatedFlutter,
     GgLog ggLog,
   ) {
     checks ??= Checks(ggLog: ggLog);
 
     return [
+      // First, so the hint to upgrade Flutter shows before the results of the
+      // checks it may explain. Only warns, never fails.
+      warnOutdatedFlutter ?? WarnOutdatedFlutter(ggLog: ggLog),
       // Before the tests: they run the DNA check it places.
       ensureDnaCheck ?? EnsureDnaCheck(ggLog: ggLog),
       // Before analyze and the tests: they check the version files.
