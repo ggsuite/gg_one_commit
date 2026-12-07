@@ -5,8 +5,7 @@
 ### Changed
 
 - Read the platform of the Flutter check from the delegate
-
-WarnOutdatedFlutter takes operating system and environment from GgPlatformDelegate, so it can be constructed without dart:io's Platform
+- Name GgPlatformDelegate in index.jsonc
 
 ## 2.14.0 - 2026-12-07
 

@@ -29,7 +29,7 @@
       "gg_publish": "IsUpgraded, IsMainBranch",
       "gg_version": "WriteVersionFile for can commit (ensure-version-file)",
       "gg_lang": "ProjectType, detectProjectType",
-      "gg_process": "GgProcessWrapper: flutter --version",
+      "gg_process": "GgProcessWrapper: flutter --version; GgPlatformDelegate: operating system, environment",
       "gg_args": "command base",
       "gg_status_printer": "progress output",
       "gg_console_colors": "colored output",
