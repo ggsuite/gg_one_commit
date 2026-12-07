@@ -272,6 +272,30 @@ void main() {
       });
     });
 
+    group('defaults', () {
+      test('take the platform from GgPlatformDelegate', () async {
+        final home = p.join(tmp.path, 'delegate_home');
+        GgPlatformDelegate.current = _Platform('windows', {'HOME': home});
+        addTearDown(() => GgPlatformDelegate.current = null);
+
+        await WarnOutdatedFlutter(
+          ggLog: messages.add,
+          processWrapper: process,
+          fetch: (u) async {
+            fetched.add(u);
+            return releases();
+          },
+          now: () => now,
+        ).get(directory: dartRepo, ggLog: messages.add);
+
+        expect(fetched.single.path, endsWith('releases_windows.json'));
+        expect(
+          File(p.join(home, '.gg', 'flutter_latest_stable.json')).existsSync(),
+          isTrue,
+        );
+      });
+    });
+
     group('example', () {
       test('logs to print and uses the defaults', () async {
         final example = WarnOutdatedFlutter.example(
@@ -289,4 +313,18 @@ void main() {
       });
     });
   });
+}
+
+/// A platform with a fixed operating system and environment.
+class _Platform extends GgPlatformDelegate {
+  _Platform(this._os, this._environment);
+
+  final String _os;
+  final Map<String, String> _environment;
+
+  @override
+  String get operatingSystem => _os;
+
+  @override
+  Map<String, String> get environment => _environment;
 }

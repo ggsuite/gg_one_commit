@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.14.1 - 2026-12-07
+
+### Changed
+
+- Read the platform of the Flutter check from the delegate
+- Name GgPlatformDelegate in index.jsonc
+
 ## 2.14.0 - 2026-12-07
 
 ### Changed
