@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.14.0 - 2026-12-07
+
+### Changed
+
+- Warn about an outdated Flutter in can commit
+
 ## 2.13.0 - 2026-12-02
 
 ## 2.12.1 - 2026-12-02
