@@ -1,13 +1,10 @@
 # Changelog
 
-## Unreleased
+## 2.14.0 - 2026-12-07
 
 ### Changed
 
 - Warn about an outdated Flutter in can commit
-
-In Dart and Flutter projects can commit warns when a newer stable Flutter is available and asks to run flutter upgrade
-The newest version is looked up once a day; offline or without Flutter it stays silent
 
 ## 2.13.0 - 2026-12-02
 
