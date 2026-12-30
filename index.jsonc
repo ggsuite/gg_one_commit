@@ -15,7 +15,7 @@
   "domain": [
     "can/do/did commit, push, upgrade; do create ticket; ocean folder guard; can commit places the DNA check and writes the version file with its test, warns about an outdated Flutter",
     "gg do commit without -m: commit and merge message on one sheet in the editor; --no-interactive",
-    "CHANGELOG entry per commit",
+    "CHANGELOG entry per line of the commit message",
   ],
 
   // The repos this one depends on and the repos depending on it.
@@ -24,7 +24,7 @@
     // "<repo-a>": "why / API"
     "uses": {
       "gg_one_core": "GgState, Checks, DidCommand, CommandCluster, MessageSheet, RepoPublishConfig, GgRc",
-      "gg_changelog": "CHANGELOG.md entry on commit",
+      "gg_changelog": "Add: CHANGELOG.md entry on commit",
       "gg_git": "git state: LocalBranch, IsPushed, UpstreamBranch",
       "gg_publish": "IsUpgraded, IsMainBranch",
       "gg_version": "WriteVersionFile for can commit (ensure-version-file)",

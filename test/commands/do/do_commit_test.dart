@@ -308,6 +308,61 @@ void main() {
           });
         });
 
+        group('and write the details of the message into CHANGELOG.md', () {
+          const message = 'First line\n\nDetail 1\nDetail 2';
+
+          // ...................................................................
+          Future<void> commit(String message) => doCommit.exec(
+            directory: d,
+            ggLog: ggLog,
+            message: message,
+            logType: LogType.changed,
+          );
+
+          // ...................................................................
+          Future<String> changelog() =>
+              File('${d.path}/CHANGELOG.md').readAsString();
+
+          test('and keep them with the next commit', () async {
+            await addFileWithoutCommitting(d);
+            await commit(message);
+
+            await updateSampleFileWithoutCommitting(d);
+            await commit('Next commit');
+
+            expect(
+              await changelog(),
+              contains(
+                '- First line\n'
+                '- Detail 1\n'
+                '- Detail 2\n'
+                '- Next commit\n',
+              ),
+            );
+          });
+
+          test('and commit nothing when they are already there', () async {
+            await addFileWithoutCommitting(d);
+            await commit(message);
+            final changelogBefore = await changelog();
+
+            // A commit made without gg: the recorded success is outdated
+            await updateAndCommitSampleFile(d);
+
+            // The commit is pushed, so nothing can be amended to it
+            final remote = await Directory.systemTemp.createTemp();
+            addTearDown(() => remote.delete(recursive: true));
+            await initRemoteGit(remote);
+            await addRemoteToLocal(local: d, remote: remote);
+            await pushLocalChangesUpstream(d, 'feature');
+
+            await commit(message);
+
+            expect(await changelog(), changelogBefore);
+            expect(await isCommitted(d), isTrue);
+          });
+        });
+
         group('and not update CHANGELOG.md', () {
           test('when »updateChangeLog« is false', () async {
             // Add uncommitted file

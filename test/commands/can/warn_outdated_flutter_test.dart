@@ -148,6 +148,10 @@ void main() {
       });
 
       test('works without a cache file', () async {
+        // Without a home folder there is no default cache file to fall back to
+        GgPlatformDelegate.current = _Platform('linux', {});
+        addTearDown(() => GgPlatformDelegate.current = null);
+
         await run(check(noCache: true));
         expect(messages.single, contains('3.50.2 is available'));
       });

@@ -517,13 +517,19 @@ class DoCommit extends DirCommand<void> {
       ggLog: ggLog,
     );
 
-    // Use cider to write into CHANGELOG.md
-    await _addToChangeLog.exec(
+    // Use cider to write into CHANGELOG.md. Each line of the message becomes
+    // an entry of its own, so the check above does not find a message with
+    // several lines. When all of them are listed already, nothing is written.
+    final isAdded = await _addToChangeLog.exec(
       directory: directory,
       ggLog: (_) {}, // coverage:ignore-line
       message: message,
       logType: logType,
     );
+
+    if (!isAdded) {
+      return false;
+    }
 
     // Replace previous hash by new hash in .gg.json
     // Thus »gg can commit|push|publish« will not start from beginning
