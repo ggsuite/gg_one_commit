@@ -276,10 +276,9 @@ packages:
   gg_changelog:
     dependency: "direct main"
     description:
-      name: gg_changelog
-      sha256: "6c1d580011f2ff5fae1a9d680b08f34dc26c7bf995eef40afc2067eaa093e689"
-      url: "https://pub.dev"
-    source: hosted
+      path: "../gg_changelog"
+      relative: true
+    source: path
     version: "2.2.5"
   gg_console_colors:
     dependency: "direct main"

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Fix repeating a commit whose lines are all logged
+
 ## 2.14.1 - 2026-12-07
 
 ### Changed
